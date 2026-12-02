@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Francisco J. Palomera Portfolio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+        },
+        colors: {
+          canvas: '#FAF9F6',
+          surface: '#FFFFFF',
+          surfaceMuted: '#F3F1EC',
+          ink: '#15171A',
+          inkMuted: '#525866',
+          inkSubtle: '#7A8291',
+          borderHairline: '#E5E2DC',
+          accent: '#B45309',
+          accentSoft: '#FEF3C7',
+          accentDark: '#78350F',
+        },
+        boxShadow: {
+          card: '0 1px 2px rgba(21, 23, 26, 0.04), 0 8px 24px -8px rgba(21, 23, 26, 0.07)',
+          cardHover: '0 4px 12px rgba(21, 23, 26, 0.06), 0 20px 36px -12px rgba(21, 23, 26, 0.12)',
+          drawer: '-12px 0 40px rgba(21, 23, 26, 0.14)',
+        },
+      },
+    },
+  };
+</script>
+<style>
+  /* Layout: sticky header + tab bar; Overview = name block with portrait top-right, snapshot strip, project cards with clickable media. */
+  :root {
+    --canvas: #FAF9F6;
+    --ink: #15171A;
+    --accent: #B45309;
+    color-scheme: light;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  /* Side gutter that also clears a system bar on phones */
+  .gutter {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 640px) {
+    .gutter {
+      padding-left: max(24px, env(safe-area-inset-left, 0px));
+      padding-right: max(24px, env(safe-area-inset-right, 0px));
+    }
+  }
+  @media (min-width: 1024px) {
+    .gutter {
+      padding-left: max(32px, env(safe-area-inset-left, 0px));
+      padding-right: max(32px, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  .site-header {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 40;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top, 0px);
+    z-index: 41;
+    background: var(--canvas);
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-fade-up { animation: fadeSlideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .animate-fade-up { animation: none; }
+    html { scroll-behavior: auto; }
+    * { transition: none !important; }
+  }
+
+  /* Clean print styling when the page is opened in a normal browser tab */
+  @media print {
+    header, #toast-banner, #lightbox, .no-print { display: none !important; }
+    body { background-color: #FFFFFF !important; color: #111111 !important; }
+    .print-sheet { box-shadow: none !important; border: 1px solid #D1D5DB !important; padding: 16px !important; }
+  }
+</style>
+
+</head>
+<body>
+<div id="app" class="flex flex-col min-h-screen selection:bg-amber-200/70 selection:text-ink">
+
+  <header class="site-header bg-canvas/95 backdrop-blur-md border-b border-borderHairline">
+  <div class="gutter max-w-6xl mx-auto h-16 flex items-center justify-between gap-3">
+      <a href="#top" data-tab-jump="overview" class="flex items-center gap-2.5 group min-w-0">
+        <span class="w-8 h-8 rounded-lg bg-ink text-canvas flex items-center justify-center font-mono text-xs font-medium tracking-tight shrink-0 group-hover:bg-accent transition-colors">
+          FP
+        </span>
+        <div class="truncate">
+          <span class="font-semibold text-sm sm:text-base tracking-tight text-ink">Francisco J. Palomera</span>
+          <span class="hidden md:inline-block ml-2 text-xs font-mono text-inkSubtle">MechE • BME Minor • UCI '28</span>
+        </div>
+      </a>
+  </div>
+
+    <div id="tab-nav-bar" class="bg-canvas border-t border-borderHairline/70">
+      <div class="gutter max-w-6xl mx-auto flex items-center gap-1 sm:gap-2 overflow-x-auto py-1.5" role="tablist" aria-label="Portfolio Sections">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          data-tab="overview"
+          class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-ink text-canvas transition-all whitespace-nowrap"
+        >
+          Overview
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="experience"
+          class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-inkMuted hover:text-ink hover:bg-surfaceMuted transition-all whitespace-nowrap"
+        >
+          Experience
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected="false"
+          data-tab="resume"
+          class="main-tab-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-inkMuted hover:text-ink hover:bg-surfaceMuted transition-all whitespace-nowrap flex items-center gap-1.5"
+        >
+          <span>Resume</span>
+          <span class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-amber-100 text-accentDark">PDF</span>
+        </button>
+      </div>
+    </div>
+</header>
+
+  <main id="top" class="flex-1 max-w-6xl w-full mx-auto gutter py-6 sm:py-8">
+
+    <section id="tab-panel-overview" class="tab-panel space-y-8 animate-fade-up">
+    <!-- Name, portrait (top right), summary and links -->
+    <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 sm:gap-x-8 gap-y-4 lg:gap-y-3 items-start pb-6 border-b border-borderHairline">
+      <div class="min-w-0 space-y-3 col-start-1 row-start-1">
+          <div class="inline-flex items-start sm:items-center gap-2 px-3 py-1 rounded-2xl sm:rounded-full leading-snug bg-surface border border-borderHairline text-xs font-medium text-inkMuted">
+            <span class="w-2 h-2 mt-1 sm:mt-0 rounded-full bg-amber-600 shrink-0"></span>
+            <span>University of California, Irvine • Expected Graduation: June 2028</span>
+          </div>
+
+          <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-ink leading-tight">
+            Francisco J. Palomera
+          </h1>
+      </div>
+
+      <figure class="col-start-2 row-start-1 lg:row-span-2 w-24 sm:w-32 lg:w-48 m-0">
+        <div class="aspect-[3/4] overflow-hidden rounded-2xl border border-borderHairline bg-surfaceMuted shadow-card">
+          <img src="media/portrait.jpg" alt="Portrait of Francisco J. Palomera" width="800" height="800" class="w-full h-full object-cover object-top" />
+        </div>
+      </figure>
+
+      <div class="min-w-0 space-y-3 col-span-2 lg:col-span-1 lg:col-start-1 lg:row-start-2">
+          <p class="text-sm sm:text-base font-medium text-ink">
+            B.S. Mechanical Engineering, Minor in Biomedical Engineering — Flow Physics &amp; Propulsion Systems | Design of Mechanical Systems
+          </p>
+
+          <p class="text-sm text-inkMuted leading-relaxed max-w-3xl">
+            Mechanical and biomedical engineering student experienced in ArduPilot quadcopter integration, TENS/proprioceptive evaluation, SOLIDWORKS CAD &amp; simulation, microfluidic fabrication, ZIMS makerspace operations (15 3D printers, laser cutter, CNC mill), and Zotckets rocketry clinics.
+          </p>
+
+          <div class="pt-1 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-open-tab="resume"
+              class="jump-tab-btn px-3.5 py-2 rounded-full text-xs font-medium bg-ink text-canvas hover:bg-accent transition-colors"
+            >
+              View Resume
+            </button>
+            <button
+              type="button"
+              data-open-tab="experience"
+              class="jump-tab-btn px-3.5 py-2 rounded-full text-xs font-medium bg-surface border border-borderHairline text-ink hover:bg-surfaceMuted transition-colors"
+            >
+              Full Experience
+            </button>
+            <button
+              type="button"
+              id="copy-email-btn"
+              class="px-3 py-2 rounded-full text-xs font-medium bg-surface border border-borderHairline text-inkMuted hover:text-ink hover:bg-surfaceMuted transition-colors font-mono"
+            >
+              fpalomer@uci.edu
+            </button>
+            <button
+              type="button"
+              id="copy-phone-btn"
+              class="px-3 py-2 rounded-full text-xs font-medium bg-surface border border-borderHairline text-inkMuted hover:text-ink hover:bg-surfaceMuted transition-colors font-mono"
+            >
+              323-534-0493
+            </button>
+            <a
+              href="https://www.linkedin.com/in/francisco-j-palomera-116a12348/"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-2 rounded-full text-xs font-medium bg-surface border border-borderHairline text-accent hover:bg-surfaceMuted transition-colors"
+            >
+              LinkedIn ↗
+            </a>
+          </div>
+
+        <p class="pt-1 text-xs text-inkMuted">
+          <strong class="text-ink font-medium">Honors &amp; Certs:</strong> UC Regents' Scholar • HSF Scholar • UROP Fellow • Dean's Honor List • FAA TRUST • CPR • L1
+        </p>
+      </div>
+    </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-mono uppercase tracking-wider text-accent font-semibold">Experience &amp; Leadership Snapshot</h2>
+          <button
+            type="button"
+            data-open-tab="experience"
+            class="jump-tab-btn text-xs font-medium text-accent hover:underline"
+          >
+            See full list →
+          </button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 text-xs sm:text-sm">
+          <div class="bg-surface rounded-xl border border-borderHairline p-4 space-y-1">
+            <p class="font-semibold text-ink">Prof. Hui Lab • Researcher &amp; LA</p>
+            <p class="text-xs text-inkMuted">Sep 2026 - Present — Microfluidic fabrication via SOLIDWORKS &amp; Cricut; photopyroelectric devices.</p>
+          </div>
+          <div class="bg-surface rounded-xl border border-borderHairline p-4 space-y-1">
+            <p class="font-semibold text-ink">Biorobotics Lab • Researcher</p>
+            <p class="text-xs text-inkMuted">Jan 2026 - Present — P24 TENS evaluation &amp; proprioceptive/rehabilitation data analysis.</p>
+          </div>
+          <div class="bg-surface rounded-xl border border-borderHairline p-4 space-y-1">
+            <p class="font-semibold text-ink">PROMPTly • Concept Developer</p>
+            <p class="text-xs text-inkMuted">Sep 2025 - Jun 2026 — Diagnostic pad biomarkers, ISO standards, regulatory mapping &amp; pitch.</p>
+          </div>
+          <div class="bg-surface rounded-xl border border-borderHairline p-4 space-y-1">
+            <p class="font-semibold text-ink">ZIMS Makerspace • Manager</p>
+            <p class="text-xs text-inkMuted">Oct 2026 - Present — 15 3D printers, laser cutter, CNC mill &amp; student safety certifications.</p>
+          </div>
+          <div class="bg-surface rounded-xl border border-borderHairline p-4 space-y-1">
+            <p class="font-semibold text-ink">Zotckets • Director of Internal Affairs</p>
+            <p class="text-xs text-inkMuted">Oct 2026 - Present — Rocket stability/fin/delay clinics &amp; RACI/RASCI coordination.</p>
+          </div>
+          <div class="bg-surface rounded-xl border border-borderHairline p-4 space-y-1">
+            <p class="font-semibold text-ink">EECS 195 / 199 • UAV Developer</p>
+            <p class="text-xs text-inkMuted">Sep 2026 - Present — ArduPilot, ExpressLRS, LIDAR/optical flow/GPS, DroneBridge &amp; flight logs.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <p class="text-xs font-mono uppercase tracking-wider text-accent font-medium">Projects</p>
+            <h2 class="text-2xl font-semibold tracking-tight text-ink">
+              Drones, Rockets, CAD, Microfluidics, PROMPTly &amp; Labs
+            </h2>
+          </div>
+
+          <!-- Filter Buttons -->
+          <div id="project-filter-bar" class="flex flex-wrap gap-1.5">
+            <button
+              type="button"
+              data-filter="all"
+              class="proj-filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-ink text-canvas transition-all"
+            >
+              All Projects (7)
+            </button>
+            <button
+              type="button"
+              data-filter="flight-cad"
+              class="proj-filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-surface border border-borderHairline text-inkMuted hover:text-ink transition-all"
+            >
+              Drones, Rockets &amp; CAD
+            </button>
+            <button
+              type="button"
+              data-filter="fluidics-biomed"
+              class="proj-filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-surface border border-borderHairline text-inkMuted hover:text-ink transition-all"
+            >
+              Microfluidics, PROMPTly &amp; Biorobotics
+            </button>
+            <button
+              type="button"
+              data-filter="labs-makerspace"
+              class="proj-filter-btn px-3 py-1.5 rounded-full text-xs font-medium bg-surface border border-borderHairline text-inkMuted hover:text-ink transition-all"
+            >
+              ZIMS Makerspace
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Projects Grid -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5 lg:gap-6"></div>
+      </div>
+    </section>
+
+    <section id="tab-panel-experience" class="tab-panel hidden space-y-7 animate-fade-up">
+      <div class="border-b border-borderHairline pb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-accent font-medium">Experience, Leadership, Awards &amp; Skills</p>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Experience</h2>
+        </div>
+        <button type="button" data-open-tab="resume" class="jump-tab-btn text-xs font-medium text-accent hover:underline">
+          View full formatted resume →
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <article class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-sm sm:text-base text-ink">UCI Samueli — Prof. Hui</h3>
+            <span class="text-xs font-mono text-inkSubtle shrink-0">Sep 2026 - Present</span>
+          </div>
+          <p class="text-xs font-medium text-accent">Learning Assistant, Undergraduate Researcher &amp; Student Intern • Irvine, CA</p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            Fabricate microfluidic devices via SOLIDWORKS and Cricut Design Space to evaluate gradient mixing and lateral/plug flow; engineer photopyroelectric devices.
+          </p>
+        </article>
+
+        <article class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-sm sm:text-base text-ink">UCI Biorobotics Lab — Prof. Reinkensmeyer</h3>
+            <span class="text-xs font-mono text-inkSubtle shrink-0">Jan 2026 - Present</span>
+          </div>
+          <p class="text-xs font-medium text-accent">Undergraduate Researcher • Irvine, CA</p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            Perform TENS using a P24 stimulator across configurations, frequencies, and amplitudes; record proprioceptive responses and evaluate machine-assisted therapy/training supporting recovery.
+          </p>
+        </article>
+
+        <article class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-sm sm:text-base text-ink">Med Inno Tec</h3>
+            <span class="text-xs font-mono text-inkSubtle shrink-0">Jun - Aug 2026</span>
+          </div>
+          <p class="text-xs font-medium text-accent">Biomedical Engineering Intern • Remote</p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            Modeled 3D SOLIDWORKS CAD for additive manufacturing of a microneedle drug-delivery applicator for teriparatide osteoporosis treatment and designed a DVT diagnostic concept using potential biomarkers.
+          </p>
+        </article>
+
+        <article class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-sm sm:text-base text-ink">PROMPTly Senior Design Project</h3>
+            <span class="text-xs font-mono text-inkSubtle shrink-0">Sep 2025 - Jun 2026</span>
+          </div>
+          <p class="text-xs font-medium text-accent">Original Concept Developer • Irvine, CA</p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            Co-developed a diagnostic pad concept, selecting target biomarkers and candidate materials under ISO standards while mapping regulatory pathways and predicate devices.
+          </p>
+        </article>
+
+        <article class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-sm sm:text-base text-ink">ZOTBotics Introductory Makerspace (ZIMS)</h3>
+            <span class="text-xs font-mono text-inkSubtle shrink-0">Oct 2026 - Present</span>
+          </div>
+          <p class="text-xs font-medium text-accent">Makerspace Manager • Irvine, CA</p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            Manage operations, maintenance, inventory, and pricing across 15 3D printers, a laser cutter, and a CNC mill; certify students in CAD slicing, soldering, and power tool safety.
+          </p>
+        </article>
+
+        <article class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-sm sm:text-base text-ink">Zotckets</h3>
+            <span class="text-xs font-mono text-inkSubtle shrink-0">Oct 2026 - Present</span>
+          </div>
+          <p class="text-xs font-medium text-accent">Director of Internal Affairs • Irvine, CA</p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            Lead Rocket clinic workshops on fin design, flight stability, and delay timing using simulation software; apply RACI/RASCI group matrices.
+          </p>
+        </article>
+
+        <article class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-sm sm:text-base text-ink">EECS 195 / Drones 2 (EECS 199)</h3>
+            <span class="text-xs font-mono text-inkSubtle shrink-0">Sep 2026 - Present</span>
+          </div>
+          <p class="text-xs font-medium text-accent">UAV Developer • Irvine, CA</p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            Assembled and configured a quadcopter from scratch with ArduPilot, ExpressLRS (ESP32), ESCs, GPS/optical flow/LIDAR, FPV/VTX/OSD, and ESP32 DroneBridge Wi-Fi telemetry with lost-link fail-safe, cage maiden flights, and waypoint log verification.
+          </p>
+        </article>
+
+        <article class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card space-y-1.5">
+          <div class="flex items-baseline justify-between gap-2">
+            <h3 class="font-semibold text-sm sm:text-base text-ink">UCI MESA College Prep &amp; IEEE Internals</h3>
+            <span class="text-xs font-mono text-inkSubtle shrink-0">Feb / Apr 2026 - Present</span>
+          </div>
+          <p class="text-xs font-medium text-accent">Program Assistant (MESA) • Event Coordinator (IEEE)</p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            Lead 3D-printing and engineering challenges for 100+ students at MESA Day; manage Bit.ly links, QR codes, RSVP/check-in forms, and social events for IEEE. Also Respite Specialist Caregiver at BHH Services, Inc. (Jun 2026 - Present).
+          </p>
+        </article>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card text-xs sm:text-sm text-inkMuted space-y-1.5">
+          <p class="text-xs font-mono uppercase tracking-wider text-accent font-semibold">Presentations, Competitions &amp; Honors</p>
+          <p>• Undergraduate Research Symposium • Anteater Involvement Fair &amp; ESO Symposium</p>
+          <p>• Stella Zhang New Venture Competition Semi-Finalist (PROMPTly Senior Design Project)</p>
+          <p>• UCI Open-MIC Medical Innovation Competition — 1st Place (Chemical/Biological Track)</p>
+          <p>• UC Regents' Scholarship Recipient • HSF Scholar • UROP Fellow • State Seal of Biliteracy • Dean's Honor List</p>
+        </div>
+
+        <div class="bg-surface rounded-xl border border-borderHairline p-4 shadow-card text-xs sm:text-sm text-inkMuted space-y-1.5">
+          <p class="text-xs font-mono uppercase tracking-wider text-accent font-semibold">Technical Skills &amp; Certifications</p>
+          <p>• <strong class="text-ink font-medium">Software:</strong> SOLIDWORKS, MATLAB, Python, C/C++, Arduino, Excel, Falcon Design Space, Cricut Design Space, Bambu Lab</p>
+          <p>• <strong class="text-ink font-medium">Fabrication &amp; Lab:</strong> 3D Printing, Laser Cutting, CNC Milling, Microfluidics Fabrication, FEA, CFD, TENS, Soldering, Welding, Power Tool Operation</p>
+          <p>• <strong class="text-ink font-medium">Certs &amp; Languages:</strong> RACI/RASCI, FAA TRUST Certified, CPR Certified, L1 Certification • Fluent English &amp; Spanish; Conversational ASL</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-panel-resume" class="tab-panel hidden space-y-6 animate-fade-up">
+      <!-- Resume Toolbar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 no-print">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-accent font-medium">Curriculum Vitae / Resume</p>
+          <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-ink">Francisco J. Palomera — Resume</h2>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            id="copy-resume-contact-btn"
+            class="px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-surface border border-borderHairline text-ink hover:bg-surfaceMuted transition-colors"
+          >
+            Copy Contact Info
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Printable / Scannable Resume Sheet -->
+      <div class="print-sheet bg-surface rounded-2xl border border-borderHairline p-6 sm:p-10 shadow-card space-y-7">
+        <!-- Resume Header -->
+        <div class="border-b border-borderHairline pb-5 flex flex-col md:flex-row md:items-end justify-between gap-3">
+          <div>
+            <h3 class="text-2xl sm:text-3xl font-bold tracking-tight text-ink">Francisco J. Palomera</h3>
+            <p class="text-xs sm:text-sm text-inkMuted mt-1 font-mono">
+              fpalomer@uci.edu | 323-534-0493 |
+              <a
+                href="https://www.linkedin.com/in/francisco-j-palomera-116a12348/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-accent underline hover:text-accentDark"
+              >
+                linkedin.com/in/francisco-j-palomera-116a12348
+              </a>
+            </p>
+          </div>
+          <span class="text-xs font-mono uppercase tracking-wider text-inkSubtle">Mechanical &amp; Biomedical Engineering</span>
+        </div>
+
+        <!-- EDUCATION -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-accent font-bold border-b border-borderHairline pb-1">Education</h4>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 pt-1">
+            <p class="font-semibold text-sm sm:text-base text-ink">University of California, Irvine</p>
+            <span class="text-xs sm:text-sm font-medium text-inkMuted">Expected Graduation: June 2028</span>
+          </div>
+          <p class="text-sm text-ink">B.S. Mechanical Engineering, Minor in Biomedical Engineering</p>
+          <p class="text-xs sm:text-sm text-inkMuted">
+            • Concentrations: Flow Physics &amp; Propulsion Systems | Design of Mechanical Systems
+          </p>
+        </div>
+
+        <!-- EXPERIENCE -->
+        <div class="space-y-4">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-accent font-bold border-b border-borderHairline pb-1">Experience</h4>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">UCI Samueli School of Engineering - Professor Hui <span class="font-normal text-inkMuted">— Learning Assistant, Undergraduate Researcher &amp; Student Intern</span></p>
+              <span class="text-xs font-mono text-inkSubtle">September 2026 - Present | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Rapid Prototyping: Fabricate microfluidic devices utilizing CAD (SOLIDWORKS) and Cricut (Cricut Design Space) software to evaluate gradient mixing, lateral flow plug flow; engineer photopyroelectric devices.
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">UC Irvine Biorobotics Laboratory - Professor Reinkensmeyer <span class="font-normal text-inkMuted">— Undergraduate Researcher</span></p>
+              <span class="text-xs font-mono text-inkSubtle">January 2026 - Present | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Test and Evaluation: Perform transcutaneous electrical nerve stimulation (TENS) using a P24 stimulator, across varied configurations, frequencies and amplitudes; record and evaluate proprioceptive test responses.
+            </p>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Experimental Data: Evaluate machine-assisted therapy and training configurations supporting proprioception recovery for clinical and service-member rehabilitation contexts.
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">Med Inno Tec <span class="font-normal text-inkMuted">— Biomedical Engineering Intern</span></p>
+              <span class="text-xs font-mono text-inkSubtle">June 2026 - August 2026 | Remote</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • CAD: Designed and modeled 3D CAD models utilizing SOLIDWORKS for additive manufacturing of a functional microneedle drug-delivery applicator for teriparatide osteoporosis treatment, prioritizing functionality and accessibility.
+            </p>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Engineering Analysis: Designed concept for a novel deep vein thrombosis (DVT) diagnostic medical device utilizing potential biomarkers, presenting weekly project milestones to team lead.
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">PROMPTly Senior Design Project <span class="font-normal text-inkMuted">— Original Concept Developer</span></p>
+              <span class="text-xs font-mono text-inkSubtle">September 2025 - June 2026 | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Engineering Analysis: Co-developed a diagnostic pad concept, selecting target biomarkers and candidate materials under ISO standards while mapping regulatory pathways and predicate devices.
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">BHH Services, Inc. <span class="font-normal text-inkMuted">— Respite Specialist Caregiver</span></p>
+              <span class="text-xs font-mono text-inkSubtle">June 2026 - Present | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Provide personalized care for special needs and disabled clients, prioritizing safety and welfare, whilst demonstrating patience and crisis-management skills through client advocacy and attentive health monitoring.
+            </p>
+          </div>
+        </div>
+
+        <!-- LEADERSHIP & PROJECTS -->
+        <div class="space-y-4">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-accent font-bold border-b border-borderHairline pb-1">Leadership &amp; Projects</h4>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">ZOTBotics Introductory Makerspace (ZIMS) <span class="font-normal text-inkMuted">— Makerspace Manager</span></p>
+              <span class="text-xs font-mono text-inkSubtle">October 2026 - Present | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Additive Manufacturing: Manage daily operations, preventative maintenance, inventory, and consumable pricing across 15 3D printers, a laser cutter, and a CNC mill; certify students in CAD slicing, soldering, and power tool safety.
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">Zotckets <span class="font-normal text-inkMuted">— Director of Internal Affairs</span></p>
+              <span class="text-xs font-mono text-inkSubtle">October 2026 - Present | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Rockets &amp; Engineering Analysis: Lead Rocket clinic workshops on fin design, flight stability, and delay timing using simulation software; apply RACI/RASCI group matrices.
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">EECS 195 / Drones 2 (EECS 199) <span class="font-normal text-inkMuted">— UAV Developer</span></p>
+              <span class="text-xs font-mono text-inkSubtle">September 2026 - Present | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Embedded &amp; Control Systems: Assemble and configure a quadcopter from scratch using ArduPilot firmware, Express LRS (ESP32) RF link, ESCs, GPS/optical flow/LIDAR, FPV camera/VTX/OSD, and ESP32 DroneBridge Wifi telemetry with lost-link fail-safe behavior.
+            </p>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Test and Evaluation: Execute manual maiden flights in a 10'/20' drone cage and configure autonomous waypoint missions with ground station telemetry and flight-log verification.
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">UC Irvine MESA College Prep Program <span class="font-normal text-inkMuted">— Program Assistant</span></p>
+              <span class="text-xs font-mono text-inkSubtle">February 2026 - Present | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Rapid Prototyping: Lead engineering competition tracks and 3D-printing design challenges for 100+ students at MESA Day events, emphasizing structured problem-solving and hardware prototyping.
+            </p>
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-0.5">
+              <p class="font-semibold text-sm text-ink">IEEE Internals Intern <span class="font-normal text-inkMuted">— Event Coordinator</span></p>
+              <span class="text-xs font-mono text-inkSubtle">April 2026 - Present | Irvine, CA</span>
+            </div>
+            <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+              • Create and manage Bit.ly links, QR codes, RSVP forms, and check-in forms; plan/coordinate social events.
+            </p>
+          </div>
+        </div>
+
+        <!-- PRESENTATIONS, COMPETITIONS, & AWARDS -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-accent font-bold border-b border-borderHairline pb-1">Presentations, Competitions, &amp; Awards</h4>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed pt-1">
+            • Undergraduate Research Symposium: Presented research methodologies and findings to academic and engineering peers.
+          </p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            • Stella Zhang New Venture Competition: Pitched life sciences/biomedical venture business models and technical designs as Semi-Finalists (PROMPTly Senior Design Project).
+          </p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            • UCI Open-MIC Medical Innovation Competition: Presented a novel medical device proposal to leaders in industry, winning 1st Place in the Chemical/Biological Track.
+          </p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            • Anteater Involvement Fair &amp; ESO Symposium: Represented student engineering organizations at campus-wide involvement events, presenting technical projects and engaging with prospective members to drive student recruitment.
+          </p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            • <strong class="text-ink font-medium">Honors:</strong> UC Regents' Scholarship Recipient | HSF Scholar | UROP Fellow | State Seal of Biliteracy | Dean's Honor List
+          </p>
+        </div>
+
+        <!-- SKILLS & CERTIFICATIONS -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-mono uppercase tracking-wider text-accent font-bold border-b border-borderHairline pb-1">Skills &amp; Certifications</h4>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed pt-1">
+            • <strong class="text-ink font-medium">Software &amp; Programming:</strong> SOLIDWORKS, MATLAB, Python, C/C++, Arduino, Excel, Falcon Design Space, Cricut Design Space, Bambu Lab
+          </p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            • <strong class="text-ink font-medium">Fabrication &amp; Lab:</strong> 3D Printing, Laser Cutting, CNC Milling, Microfluidics Fabrication, FEA, CFD, TENS, Soldering, Welding, Power Tool Operation
+          </p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            • <strong class="text-ink font-medium">Project Management:</strong> RACI/RASCI Framework, FAA TRUST Certified, CPR Certified, L1 Certification
+          </p>
+          <p class="text-xs sm:text-sm text-inkMuted leading-relaxed">
+            • <strong class="text-ink font-medium">Languages:</strong> Fluent in English and Spanish; Conversational American Sign Language (ASL)
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-borderHairline bg-surface py-5 mt-auto">
+    <div class="gutter max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-inkMuted">
+      <span>Francisco J. Palomera • B.S. Mechanical Engineering, Minor in Biomedical Engineering (UCI '28)</span>
+      <span class="font-mono text-inkSubtle">fpalomer@uci.edu • 323-534-0493</span>
+    </div>
+  </footer>
+</div>
+
+  <!-- Media viewer -->
+  <div id="lightbox" class="fixed inset-0 z-[60] hidden items-center justify-center bg-ink/90" role="dialog" aria-modal="true" aria-label="Media viewer">
+    <button id="lb-close" type="button" aria-label="Close viewer"
+      class="absolute z-10 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+      style="top: calc(env(safe-area-inset-top, 0px) + 12px); right: max(12px, env(safe-area-inset-right, 0px));">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+    </button>
+    <button id="lb-prev" type="button" aria-label="Previous"
+      class="absolute z-10 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+      style="left: max(8px, env(safe-area-inset-left, 0px));">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+    </button>
+    <button id="lb-next" type="button" aria-label="Next"
+      class="absolute z-10 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors"
+      style="right: max(8px, env(safe-area-inset-right, 0px));">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+    </button>
+    <figure class="m-0 w-full max-w-5xl px-14 sm:px-20 flex flex-col items-center gap-3">
+      <div id="lb-stage" class="w-full flex items-center justify-center min-h-0"></div>
+      <figcaption id="lb-caption" class="text-center text-white text-sm max-w-2xl"></figcaption>
+    </figure>
+  </div>
+
+  <div
+    id="toast-banner"
+    class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-xl bg-ink text-canvas text-xs sm:text-sm font-medium shadow-cardHover animate-fade-up"
+    role="status"
+    aria-live="polite"
+  >
+    <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
+    <span id="toast-message">Copied</span>
+  </div>
+
+<script>
+    /**
+     * Project data. Every media file lives in the media/ folder next to this page,
+     * and each slot's `key` is the exact file name inside that folder.
+     */
+    const PROJECTS = [
+      {
+        id: 'drones-uav',
+        group: 'flight-cad',
+        groupLabel: 'Drones • EECS 195 / Drones 2 (EECS 199)',
+        title: 'Drones — Autonomous Quadcopter Build',
+        subtitle: 'ArduPilot, ExpressLRS (ESP32), ESCs, GPS/Optical Flow/LIDAR, FPV/OSD & DroneBridge Wi-Fi',
+        summary:
+          'Assembled and configured a quadcopter from scratch using ArduPilot firmware, ExpressLRS (ESP32) RF link, ESCs, GPS/optical flow/LIDAR, FPV camera/VTX/OSD, and ESP32 DroneBridge Wi-Fi telemetry with lost-link fail-safe behavior. Executed manual maiden flights in a 10\'/20\' drone cage and configured autonomous waypoint missions with ground station telemetry and flight-log verification.',
+        tags: ['ArduPilot', 'ExpressLRS (ESP32)', 'DroneBridge Wi-Fi', 'LIDAR / Optical Flow / GPS', 'FAA TRUST'],
+        metrics: 'Sep 2026 - Present',
+        approach:
+          'Integrated the carbon-fiber frame, ESCs, flight controller running ArduPilot firmware, ExpressLRS (ESP32) RF link, GPS/optical flow/LIDAR sensors, FPV camera/VTX/OSD, and ESP32 DroneBridge Wi-Fi telemetry; conducted manual maiden flights in a 10\'/20\' drone cage and configured autonomous waypoint missions.',
+        slots: [
+          { key: 'drones1.jpg', kind: 'image', label: 'Flight Stack & Battery Checker', caption: 'Side profile of stacked flight electronics, pin headers, motor wire routing, and battery voltage checker.' },
+          { key: 'drones2.jpg', kind: 'image', label: 'Carbon Frame & Motor Arm Layout', caption: 'Top-down view of carbon-fiber quadcopter frame with labeled motor arms (1–4) and XT60 power lead.' },
+          { key: 'drones3.jpg', kind: 'image', label: 'FPV Monitor OSD & Quadcopter Bench', caption: 'Dual-antenna FPV monitor displaying live camera feed and OSD telemetry alongside assembled quadcopter.' }
+        ]
+      },
+      {
+        id: 'rockets-zotckets',
+        group: 'flight-cad',
+        groupLabel: 'Rockets • Zotckets',
+        title: 'Rockets — Zotckets Clinics & Airframe Prep',
+        subtitle: 'Fin Design, Flight Stability, Delay Timing, RACI/RASCI & Recovery Systems',
+        summary:
+          'Led Rocket clinic workshops on fin design, flight stability, and delay timing using simulation software while applying RACI/RASCI group matrices to coordinate team execution, airframe assembly, and recovery parachute preparation.',
+        tags: ['Zotckets', 'Fin & Stability Clinics', 'RACI / RASCI', 'L1 Certified', 'Recovery Prep'],
+        metrics: 'Oct 2026 - Present',
+        slots: [
+          { key: 'zotckets1.jpg', kind: 'image', label: 'Quick Cure 15 Resin Dispensing', caption: 'Dispensing epoxy resin into labeled bottles at a workshop build station.' },
+          { key: 'zotckets2.jpg', kind: 'image', label: 'Airframe, Centering Rings & Fins', caption: 'Assembling rocket body tube, laser-cut fins, centering rings, and recovery shock cord.' },
+          { key: 'zotckets3.jpg', kind: 'image', label: 'Recovery Parachute Inspection', caption: 'Inspecting and untangling patterned recovery parachutes and shroud lines outdoors.' }
+        ]
+      },
+      {
+        id: 'cad-solidworks',
+        group: 'flight-cad',
+        groupLabel: 'CAD / SOLIDWORKS',
+        title: 'CAD / SOLIDWORKS — Mechanical Design, Motion & FEA',
+        subtitle: '3D Assemblies, Kinematic Piston-Crankshaft Motion & Static Nodal von Mises FEA',
+        summary:
+          'Designed and modeled 3D CAD assemblies and ran kinematic motion studies and static nodal von Mises finite element analysis (FEA) in SOLIDWORKS, including multi-cylinder reciprocating piston-crankshaft motion studies, structural hull stress simulations, and additive-manufacturing CAD models.',
+        tags: ['SOLIDWORKS', 'Motion Study', 'Static Nodal FEA', 'von Mises Stress', '3D CAD Modeling'],
+        metrics: 'CAD, Motion & FEA',
+        slots: [
+          { key: 'sw3.png', kind: 'image', label: 'Cylindrical & Strut CAD Assembly', caption: '3D SOLIDWORKS assembly featuring cylindrical body, vertical rails, and angled struts.' },
+          { key: 'sw2.jpg', kind: 'image', label: 'Static Nodal von Mises Stress Plot', caption: 'SOLIDWORKS SimulationXpress static nodal stress study showing von Mises stress distribution.' },
+          { key: 'piston-crankshaft.mp4', poster: 'piston-crankshaft-poster.jpg', wide: true, kind: 'video', label: '4-Cylinder Piston & Crankshaft Motion', caption: 'SOLIDWORKS motion study animation of 4-cylinder reciprocating pistons, connecting rods, and crankshaft.' }
+        ]
+      },
+      {
+        id: 'microfluidics-project',
+        group: 'fluidics-biomed',
+        groupLabel: 'Microfluidics • UCI Samueli — Prof. Hui Lab',
+        title: 'Microfluidics — Gradient & Droplet Channels',
+        subtitle: 'SOLIDWORKS & Cricut Design Space Rapid Prototyping & Photopyroelectric Devices',
+        summary:
+          'Fabricated microfluidic devices utilizing CAD (SOLIDWORKS) and Cricut Design Space software to evaluate multi-stage gradient mixing, lateral flow plug flow, and T-junction droplet generation, alongside engineering photopyroelectric devices.',
+        tags: ['Microfluidics', 'SOLIDWORKS', 'Cricut Design Space', 'Gradient Mixing', 'Photopyroelectric'],
+        metrics: 'Sep 2026 - Present',
+        slots: [
+          { key: 'microfluidics1.jpg', kind: 'image', label: 'Serpentine Gradient Chip', caption: 'Meandering microfluidic gradient network during dual-inlet fluid priming.' },
+          { key: 'microfluidics2.jpg', kind: 'image', label: '6-Outlet Gradient Network', caption: 'Blue and yellow inlets generating a smooth color gradient across six outlet wells.' },
+          { key: 'microfluidics3.jpg', kind: 'image', label: 'T-Junction Droplet / Plug Flow', caption: 'Blue fluid droplets/plugs moving sequentially along a microfluidic channel.' }
+        ]
+      },
+      {
+        id: 'promptly-project',
+        group: 'fluidics-biomed',
+        groupLabel: 'PROMPTly • Senior Design Project',
+        title: 'PROMPTly — Diagnostic Pad Senior Design',
+        subtitle: 'Biomarker Selection, ISO Standards, Regulatory Mapping & Venture Pitching',
+        summary:
+          'Co-developed the PROMPTly diagnostic pad concept as Original Concept Developer (Sep 2025 - Jun 2026), selecting target biomarkers and materials under ISO standards, mapping regulatory pathways and predicate devices, and pitching as Stella Zhang New Venture Competition Semi-Finalists (and 1st Place winner in the UCI Open-MIC Medical Innovation Competition Chemical/Biological Track).',
+        tags: ['PROMPTly', 'ISO Standards', 'Regulatory & Predicates', 'Stella Zhang Semi-Finalist', 'UCI Open-MIC 1st Place'],
+        metrics: 'Sep 2025 - Jun 2026',
+        slots: [
+          { key: 'promptly1.jpg', kind: 'image', label: 'Radial Channel Diagnostic Pad', caption: 'Top-down view of prototype diagnostic pad with radial fluid channels and test strip.' },
+          { key: 'promptly2.jpg', kind: 'image', label: 'Stella Zhang Competition Team', caption: 'PROMPTly team at the Stella Zhang New Venture Competition.' },
+          { key: 'promptly3.jpg', kind: 'image', label: 'Clinical Care Inspiration Photo', caption: 'Hospital newborn care memory inspiring the PROMPTly diagnostic concept.' }
+        ]
+      },
+      {
+        id: 'biorobotics-tens',
+        group: 'fluidics-biomed',
+        groupLabel: 'Biorobotics Laboratory • Prof. Reinkensmeyer',
+        title: 'Biorobotics Laboratory — P24 TENS & Proprioception',
+        subtitle: 'Transcutaneous Electrical Nerve Stimulation & Machine-Assisted Recovery Evaluation',
+        summary:
+          'Performed transcutaneous electrical nerve stimulation (TENS) using a P24 stimulator across varied configurations, frequencies, and amplitudes, recording and evaluating proprioceptive test responses and machine-assisted therapy configurations supporting recovery.',
+        tags: ['P24 TENS Stimulator', 'Proprioception Testing', 'Experimental Data', 'Machine-Assisted Therapy'],
+        metrics: 'Jan 2026 - Present',
+        slots: [
+          { key: 'fes.jpg', kind: 'image', label: 'Biorobotics P24 TENS / FES Setup', caption: 'Experimental stimulation and proprioceptive evaluation setup in the UCI Biorobotics Lab.' }
+        ]
+      },
+      {
+        id: 'zims-makerspace-shop',
+        group: 'labs-makerspace',
+        groupLabel: 'ZIMS Makerspace & Shop Operations • ZOTBotics',
+        title: 'ZIMS Makerspace & Shop Operations',
+        subtitle: '15 3D Printers, Laser Cutter, CNC Mill, Student Certifications & Shop Fabrication',
+        summary:
+          'Managed daily operations, preventative maintenance, inventory, and consumable pricing across 15 3D printers, a laser cutter, and a CNC mill while certifying students in CAD slicing, soldering, welding, woodworking, and power tool safety.',
+        tags: ['15 3D Printers & CNC Mill', 'Laser Cutter', 'CAD Slicing & Soldering', 'Welding & Woodworking', 'Tool Safety'],
+        metrics: 'Oct 2026 - Present',
+        slots: [
+          { key: 'misc1.jpg', kind: 'image', label: 'Rockwell Drill Press & T-Track Fixture', caption: 'Operating a Rockwell drill press with safety glasses and a T-track woodworking table.' },
+          { key: 'misc2.jpg', kind: 'image', label: 'Wooden Speaker Enclosure (Front)', caption: 'Dual speaker drivers mounted in a custom-fabricated wooden enclosure.' },
+          { key: 'misc3.jpg', kind: 'image', label: 'Amplifier PCB & Enclosure Wiring', caption: 'Rear view of wooden enclosure showing mounted amplifier PCB, potentiometer, and screw-terminal wiring.' },
+          { key: 'misc4.jpg', kind: 'image', label: 'Practice Weld Beads on Steel Plate', caption: 'Practice weld beads laid along steel plate edges on a welding table.' },
+          { key: 'misc5.jpg', kind: 'image', label: 'Eastwood Auto-Darkening Welding Helmet', caption: 'Eastwood welding helmet and shop personal protective equipment.' }
+        ]
+      }
+    ];
+
+    const MEDIA_DIR = 'media/';
+    let activeTab = 'overview';
+    let activeProjectFilter = 'all';
+
+    const tabButtons = document.querySelectorAll('.main-tab-btn');
+    const tabPanels = {
+      overview: document.getElementById('tab-panel-overview'),
+      experience: document.getElementById('tab-panel-experience'),
+      resume: document.getElementById('tab-panel-resume')
+    };
+    const projectsGrid = document.getElementById('projects-grid');
+    const filterButtons = document.querySelectorAll('.proj-filter-btn');
+    const toastBanner = document.getElementById('toast-banner');
+    const toastMessage = document.getElementById('toast-message');
+    const lightbox = document.getElementById('lightbox');
+    const lbStage = document.getElementById('lb-stage');
+    const lbCaption = document.getElementById('lb-caption');
+    const lbPrev = document.getElementById('lb-prev');
+    const lbNext = document.getElementById('lb-next');
+    const lbClose = document.getElementById('lb-close');
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      toastMessage.textContent = message;
+      toastBanner.classList.remove('hidden');
+      toastBanner.classList.add('flex');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastBanner.classList.add('hidden');
+        toastBanner.classList.remove('flex');
+      }, 3000);
+    }
+
+    function fallbackCopy(text, label) {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`${label} copied to clipboard`);
+      } catch (err) {
+        showToast(`Select the ${label.toLowerCase()} text to copy it`);
+      }
+      document.body.removeChild(temp);
+    }
+
+    function copyText(text, label) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(`${label} copied to clipboard`),
+          () => fallbackCopy(text, label)
+        );
+      } else {
+        fallbackCopy(text, label);
+      }
+    }
+
+    /* ---------- Tabs ---------- */
+    function setActiveTab(tabName, { fromHash = false } = {}) {
+      if (!tabPanels[tabName]) tabName = 'overview';
+      activeTab = tabName;
+      Object.entries(tabPanels).forEach(([key, panel]) => {
+        if (!panel) return;
+        panel.classList.toggle('hidden', key !== tabName);
+      });
+
+      tabButtons.forEach((btn) => {
+        const isCurrent = btn.getAttribute('data-tab') === tabName;
+        btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        if (isCurrent) {
+          btn.classList.add('bg-ink', 'text-canvas');
+          btn.classList.remove('text-inkMuted', 'hover:text-ink', 'hover:bg-surfaceMuted');
+        } else {
+          btn.classList.remove('bg-ink', 'text-canvas');
+          btn.classList.add('text-inkMuted', 'hover:text-ink', 'hover:bg-surfaceMuted');
+        }
+      });
+
+      if (!fromHash && location.hash !== '#' + tabName) {
+        try { location.hash = tabName; } catch (err) {}
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ---------- Media slots ---------- */
+    function gridClassFor(project, modal) {
+      const n = project.slots.length;
+      if (modal) return 'grid-cols-1 sm:grid-cols-2';
+      if (n === 1) return 'grid-cols-1';
+      if (n === 2) return 'grid-cols-1 sm:grid-cols-2';
+      if (n === 5) return 'grid-cols-1 sm:grid-cols-6';
+      return 'grid-cols-1 sm:grid-cols-3';
+    }
+
+    function spanClassFor(project, slot, index, modal) {
+      const n = project.slots.length;
+      if (slot.wide) {
+        if (modal) return 'sm:col-span-2';
+        return n === 5 ? 'sm:col-span-6' : n >= 3 ? 'sm:col-span-3' : n === 2 ? 'sm:col-span-2' : '';
+      }
+      if (!modal && n === 5) return index < 3 ? 'sm:col-span-2' : 'sm:col-span-3';
+      return '';
+    }
+
+    function renderSlot(project, slot, index, modal) {
+      const src = MEDIA_DIR + slot.key;
+      const isVideo = slot.kind === 'video';
+      const thumb = isVideo && slot.poster ? MEDIA_DIR + slot.poster : src;
+      const ratio = slot.wide ? 'aspect-[1920/630]' : 'aspect-[4/3]';
+      const span = spanClassFor(project, slot, index, modal);
+      const label = escapeHtml(slot.label);
+
+      const playBadge = isVideo
+        ? `<span class="absolute inset-0 flex items-center justify-center">
+             <span class="w-11 h-11 rounded-full bg-ink/70 text-white flex items-center justify-center">
+               <svg class="w-5 h-5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+             </span>
+           </span>`
+        : '';
+
+      return `<figure data-slot data-src="${escapeHtml(src)}" data-kind="${slot.kind}" data-label="${label}" data-caption="${escapeHtml(slot.caption)}" class="m-0 space-y-1.5 min-w-0 ${span}">` +
+        `<div class="group relative overflow-hidden rounded-xl border border-borderHairline bg-surfaceMuted ${ratio}">` +
+        `<button type="button" class="open-media absolute inset-0 block w-full h-full" aria-label="View larger: ${label}">` +
+        `<img src="${escapeHtml(thumb)}" alt="${label}" loading="lazy" decoding="async" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />` +
+        playBadge +
+        `<span class="absolute inset-x-0 bottom-0 px-2.5 pt-6 pb-1.5 text-left text-[10px] font-mono text-white truncate bg-gradient-to-t from-ink/80 via-ink/35 to-transparent">${label}</span>` +
+        `</button></div>` +
+        (modal ? `<figcaption class="text-[11px] text-inkMuted leading-snug">${escapeHtml(slot.caption)}</figcaption>` : '') +
+        `</figure>`;
+    }
+
+    /* A photo that is missing from the media folder is dropped instead of showing a broken icon. */
+    document.addEventListener('error', (e) => {
+      const el = e.target;
+      if (el && el.tagName === 'IMG') {
+        const slot = el.closest('[data-slot]');
+        if (slot) slot.remove();
+      }
+    }, true);
+
+    function renderProjects() {
+      const filtered =
+        activeProjectFilter === 'all'
+          ? PROJECTS
+          : PROJECTS.filter((p) => p.group === activeProjectFilter);
+
+      projectsGrid.innerHTML = filtered
+        .map((project) => {
+          const slots = project.slots.map((s, i) => renderSlot(project, s, i, false)).join('');
+          return `
+            <article class="bg-surface rounded-2xl border border-borderHairline p-5 sm:p-6 shadow-card hover:shadow-cardHover transition-shadow flex flex-col justify-between gap-4 min-w-0">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <span class="text-[11px] font-mono uppercase tracking-wider text-accent font-medium">${escapeHtml(project.groupLabel)}</span>
+                    <h3 class="text-lg sm:text-xl font-semibold text-ink tracking-tight mt-0.5">${escapeHtml(project.title)}</h3>
+                    <p class="text-xs font-medium text-inkMuted mt-0.5">${escapeHtml(project.subtitle)}</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-surfaceMuted text-[11px] font-mono text-inkMuted shrink-0">${escapeHtml(project.metrics)}</span>
+                </div>
+
+                <div data-media-group class="grid ${gridClassFor(project, false)} gap-2.5 pt-1 empty:hidden">${slots}</div>
+
+                <p class="text-xs sm:text-sm text-inkMuted leading-relaxed pt-1">
+                  ${escapeHtml(project.summary)}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-borderHairline flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-1.5">
+                  ${project.tags
+                    .slice(0, 3)
+                    .map((t) => `<span class="px-2 py-0.5 rounded bg-surfaceMuted text-[11px] font-medium text-inkMuted">${escapeHtml(t)}</span>`)
+                    .join('')}
+                </div>
+
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    /* ---------- Media viewer ---------- */
+    let lbItems = [];
+    let lbIndex = 0;
+    let lbTrigger = null;
+
+    function lightboxIsOpen() {
+      return !lightbox.classList.contains('hidden');
+    }
+
+    function showLightboxItem() {
+      const item = lbItems[lbIndex];
+      if (!item) return;
+      lbStage.innerHTML =
+        item.kind === 'video'
+          ? `<video src="${escapeHtml(item.src)}" controls autoplay muted loop playsinline class="max-h-[72vh] max-w-full rounded-lg bg-ink"></video>`
+          : `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(item.label)}" class="max-h-[72vh] max-w-full object-contain rounded-lg" />`;
+      lbCaption.innerHTML =
+        `<span class="block font-medium">${escapeHtml(item.label)}</span>` +
+        `<span class="block text-white/70 text-xs mt-0.5">${escapeHtml(item.caption)}</span>` +
+        (lbItems.length > 1 ? `<span class="block text-white/50 text-[11px] font-mono mt-1">${lbIndex + 1} / ${lbItems.length}</span>` : '');
+      const multi = lbItems.length > 1;
+      lbPrev.classList.toggle('hidden', !multi);
+      lbNext.classList.toggle('hidden', !multi);
+    }
+
+    function openLightbox(slotEl) {
+      const group = slotEl.closest('[data-media-group]');
+      if (!group) return;
+      const els = Array.from(group.querySelectorAll('[data-slot]'));
+      lbItems = els.map((el) => ({
+        src: el.dataset.src,
+        kind: el.dataset.kind,
+        label: el.dataset.label,
+        caption: el.dataset.caption
+      }));
+      lbIndex = Math.max(0, els.indexOf(slotEl));
+      lbTrigger = slotEl.querySelector('button');
+      showLightboxItem();
+      lightbox.classList.remove('hidden');
+      lightbox.classList.add('flex');
+      lbClose.focus();
+    }
+
+    function closeLightbox() {
+      lightbox.classList.add('hidden');
+      lightbox.classList.remove('flex');
+      lbStage.innerHTML = '';
+      if (lbTrigger && document.body.contains(lbTrigger)) lbTrigger.focus();
+    }
+
+    function stepLightbox(delta) {
+      if (lbItems.length < 2) return;
+      lbIndex = (lbIndex + delta + lbItems.length) % lbItems.length;
+      showLightboxItem();
+    }
+
+    lbClose.addEventListener('click', closeLightbox);
+    lbPrev.addEventListener('click', () => stepLightbox(-1));
+    lbNext.addEventListener('click', () => stepLightbox(1));
+    lightbox.addEventListener('click', (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+
+    /* ---------- Delegated clicks ---------- */
+    document.addEventListener('click', (e) => {
+      const mediaBtn = e.target.closest('.open-media');
+      if (mediaBtn) {
+        openLightbox(mediaBtn.closest('[data-slot]'));
+        return;
+      }
+    });
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => setActiveTab(btn.getAttribute('data-tab') || 'overview'));
+    });
+
+    document.querySelectorAll('.jump-tab-btn, [data-tab-jump]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        const targetTab = el.getAttribute('data-open-tab') || el.getAttribute('data-tab-jump');
+        if (targetTab) {
+          e.preventDefault();
+          setActiveTab(targetTab);
+        }
+      });
+    });
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeProjectFilter = btn.getAttribute('data-filter') || 'all';
+        filterButtons.forEach((b) => {
+          const active = b === btn;
+          if (active) {
+            b.classList.add('bg-ink', 'text-canvas');
+            b.classList.remove('bg-surface', 'border', 'border-borderHairline', 'text-inkMuted', 'hover:text-ink');
+          } else {
+            b.classList.remove('bg-ink', 'text-canvas');
+            b.classList.add('bg-surface', 'border', 'border-borderHairline', 'text-inkMuted', 'hover:text-ink');
+          }
+        });
+        renderProjects();
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (lightboxIsOpen()) {
+        if (e.key === 'Escape') closeLightbox();
+        else if (e.key === 'ArrowLeft') stepLightbox(-1);
+        else if (e.key === 'ArrowRight') stepLightbox(1);
+        return;
+      }
+    });
+
+    window.addEventListener('hashchange', () => {
+      const tab = location.hash.replace('#', '');
+      if (tabPanels[tab] && tab !== activeTab) setActiveTab(tab, { fromHash: true });
+    });
+
+    /* ---------- Contact copy ---------- */
+    document.getElementById('copy-email-btn').addEventListener('click', () => copyText('fpalomer@uci.edu', 'Email'));
+    document.getElementById('copy-phone-btn').addEventListener('click', () => copyText('323-534-0493', 'Phone number'));
+    document.getElementById('copy-resume-contact-btn').addEventListener('click', () =>
+      copyText(
+        'Francisco J. Palomera | fpalomer@uci.edu | 323-534-0493 | https://www.linkedin.com/in/francisco-j-palomera-116a12348/',
+        'Contact info'
+      )
+    );
+
+    // Initial render
+    renderProjects();
+    (function initFromHash() {
+      const tab = location.hash.replace('#', '');
+      if (tabPanels[tab] && tab !== 'overview') setActiveTab(tab, { fromHash: true });
+    })();
+  </script>
+</body>
+</html>
